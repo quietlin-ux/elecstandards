@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电气标准查阅门户 — ElecStandards</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #1a1d27;
+            --bg-card: #21242f;
+            --bg-card-hover: #282c3a;
+            --border: #2e3345;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0b0;
+            --text-muted: #6b7280;
+            --accent-blue: #4a9eff;
+            --accent-green: #34d399;
+            --accent-orange: #f59e0b;
+            --accent-purple: #a78bfa;
+            --accent-red: #f87171;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ===== 顶部导航 ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 17, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .navbar-brand .logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .navbar-tag {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        /* ===== 主内容区 ===== */
+        .main-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px 64px;
+        }
+
+        /* ===== 地区卡片 ===== */
+        .region-section {
+            margin-bottom: 36px;
+            animation: fadeInUp 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .region-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .region-header .flag { font-size: 28px; }
+        .region-header h2 { font-size: 20px; font-weight: 700; }
+        .region-header .region-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-left: auto;
+        }
+
+        .region-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .region-content { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .region-content { grid-template-columns: 1fr; }
+            .search-row { flex-direction: column; }
+            .search-select-wrapper { max-width: 100%; min-width: 100%; }
+            .stats-bar { gap: 20px; }
+            .stat-item .stat-num { font-size: 22px; }
+        }
+
+        /* 组织卡片 */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: all 0.25s;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(74, 158, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(74, 158, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title .card-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .org-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(46, 51, 69, 0.5);
+        }
+
+        .org-item:last-child { border-bottom: none; }
+
+        .org-item .org-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .org-item .org-short {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            background: rgba(74, 158, 255, 0.1);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .org-item .org-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .org-item a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-size: 12px;
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.15s;
+        }
+
+        .org-item a:hover { color: var(--accent-green); }
+
+        /* 搜索引擎卡片 */
+        .engine-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(46, 51, 69, 0.5);
+        }
+
+        .engine-item:last-child { border-bottom: none; }
+
+        .engine-item .engine-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .engine-item .engine-short {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-green);
+            background: rgba(52, 211, 153, 0.1);
+            padding: 1px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .engine-item .engine-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .engine-item .engine-go-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent-green);
+            background: rgba(52, 211, 153, 0.08);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .engine-item .engine-go-btn:hover {
+            background: rgba(52, 211, 153, 0.15);
+            border-color: rgba(52, 211, 153, 0.4);
+        }
+
+        /* 两列布局 */
+        .region-content.two-col {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @media (max-width: 768px) {
+            .region-content.two-col { grid-template-columns: 1fr; }
+        }
+
+        /* ===== 底部 ===== */
+        .footer {
+            text-align: center;
+            padding: 32px 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .footer a { color: var(--accent-blue); text-decoration: none; }
+
+        /* ===== 回到顶部 ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--accent-blue);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 16px rgba(74, 158, 255, 0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s;
+            z-index: 90;
+        }
+
+        .back-to-top.visible { opacity: 1; visibility: visible; }
+        .back-to-top:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(74, 158, 255, 0.4); }
+
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <div class="logo">⚡</div>
+        <span>ElecStandards</span>
+    </a>
+    <span class="navbar-tag">电气标准 · 多国导航</span>
+</nav>
+
+<!-- 主内容 -->
+<main class="main-content" id="mainContent"></main>
+
+<!-- 底部 -->
+<footer class="footer">
+    <p>ElecStandards — 电气标准多国导航门户 · 搜索功能跳转到各官方标准网站，数据以各组织发布为准</p>
+</footer>
+
+<!-- 回到顶部 -->
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// 全局数据（内嵌）
+let allData = {
+  "IEC": {
+    "name": "IEC标准",
+    "flag": "🌐",
+    "search_engines": [
+      {
+        "name": "IEC Webstore",
+        "short": "IEC",
+        "desc": "国际电工委员会标准检索",
+        "search_url": "https://webstore.iec.ch/search?q={keyword}",
+        "url": "https://webstore.iec.ch/en/products/"
+      },
+      {
+        "name": "ISO 标准",
+        "short": "ISO",
+        "desc": "国际标准化组织标准检索",
+        "search_url": "https://www.iso.org/search.html?q={keyword}",
+        "url": "https://www.iso.org/standards.html"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "国际电工委员会",
+        "short": "IEC",
+        "desc": "全球电工电子领域最重要的国际标准制定组织",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "name": "国际标准化组织",
+        "short": "ISO",
+        "desc": "全球最大国际标准制定组织，部分标准与电气相关",
+        "url": "https://www.iso.org/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "IEC 60335",
+        "desc": "家用和类似用途电器的安全（对应中国 GB 4706）",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 60950",
+        "desc": "信息技术设备的安全（已部分被 IEC 62368 替代）",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 62368",
+        "desc": "音视频、信息技术和通信技术设备的安全（新一代标准）",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 60601",
+        "desc": "医用电气设备的安全",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 60598",
+        "desc": "灯具的安全要求（对应中国 GB 7000）",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 60079",
+        "desc": "爆炸性环境用电气设备",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 61131",
+        "desc": "可编程控制器",
+        "url": "https://www.iec.ch/"
+      },
+      {
+        "code": "IEC 61850",
+        "desc": "变电站通信网络和系统",
+        "url": "https://www.iec.ch/"
+      }
+    ]
+  },
+  "EU": {
+    "name": "欧盟EN",
+    "flag": "🇪🇺",
+    "search_engines": [
+      {
+        "name": "CEN/CENELEC 搜索",
+        "short": "CEN/CENELEC",
+        "desc": "欧洲标准（EN、EN ISO、EN IEC）检索",
+        "search_url": "https://standards.cencenelec.eu/",
+        "url": "https://standards.cencenelec.eu/"
+      },
+      {
+        "name": "欧盟协调标准",
+        "short": "EU Harmonised",
+        "desc": "CE 认证用协调标准搜索",
+        "search_url": "https://ec.europa.eu/growth/tools-databases/nando-search/index.cfm?fuseaction=search.simple&searchKeyWord={keyword}",
+        "url": "https://ec.europa.eu/growth/tools-databases/nando-search/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "欧洲电工标准化委员会",
+        "short": "CENELEC",
+        "desc": "负责电工电子领域的欧洲标准化",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "name": "欧洲电信标准协会",
+        "short": "ETSI",
+        "desc": "负责电信领域的欧洲标准化",
+        "url": "https://www.etsi.org/"
+      },
+      {
+        "name": "欧盟官方标准出版物",
+        "short": "EUstandards",
+        "desc": "欧盟 harmonised standards 公告，CE 认证核心参考标准",
+        "url": "https://ec.europa.eu/growth/single-market/european-standards/harmonised-standards_en"
+      }
+    ],
+    "standards": [
+      {
+        "code": "EN 60335",
+        "desc": "家用和类似用途电器的安全（采用 IEC 60335）",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 60950",
+        "desc": "信息技术设备的安全",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 62368",
+        "desc": "音视频、信息技术和通信技术设备的安全",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 55014",
+        "desc": "电磁兼容性要求 — 家用电器、电动工具",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 61000",
+        "desc": "电磁兼容性（EMC）系列标准",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 60079",
+        "desc": "爆炸性环境用电气设备",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 60204",
+        "desc": "机械电气安全 — 机械电气设备的技术要求",
+        "url": "https://www.cenelec.eu/"
+      },
+      {
+        "code": "EN 13480",
+        "desc": "工业管道系统 — 金属管道",
+        "url": "https://www.cen.eu/"
+      }
+    ]
+  },
+  "AU": {
+    "name": "澳大利亚",
+    "flag": "🇦🇺",
+    "search_engines": [
+      {
+        "name": "Standards Australia",
+        "short": "SA",
+        "desc": "澳大利亚标准（AS/NZS）检索",
+        "search_url": "https://store.standards.org.au/search?q={keyword}",
+        "url": "https://store.standards.org.au/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "澳大利亚标准协会",
+        "short": "Standards Australia",
+        "desc": "澳大利亚非政府标准制定机构",
+        "url": "https://www.standards.org.au/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "AS/NZS 3000",
+        "desc": "电气装置布线规则（澳新通用，俗称 Wiring Rules）",
+        "url": "https://www.standards.org.au/"
+      },
+      {
+        "code": "AS/NZS 60335",
+        "desc": "家用电器的安全",
+        "url": "https://www.standards.org.au/"
+      },
+      {
+        "code": "AS/NZS 3851",
+        "desc": "工厂电气设备"
+      },
+      {
+        "code": "AS 2067",
+        "desc": "变电站的设计与安装"
+      }
+    ]
+  },
+  "UK": {
+    "name": "英国",
+    "flag": "🇬🇧",
+    "search_engines": [
+      {
+        "name": "BSI Knowledge",
+        "short": "BSI Shop",
+        "desc": "英国标准（BS、BS EN、BS IEC）搜索与购买",
+        "search_url": "https://knowledge.bsigroup.com/search?query={keyword}",
+        "url": "https://knowledge.bsigroup.com/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "英国标准协会",
+        "short": "BSI",
+        "desc": "英国国家标准化机构，负责制定和发布 BS 标准",
+        "url": "https://www.bsigroup.com/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "BS 7671",
+        "desc": "电气装置的设计、安装和检验要求（IEE 接线规程）",
+        "url": "https://www.bsigroup.com/"
+      },
+      {
+        "code": "BS EN 60335",
+        "desc": "家用电器的安全（等同采用 EN 60335 / IEC 60335）",
+        "url": "https://www.bsigroup.com/"
+      },
+      {
+        "code": "BS EN 62368",
+        "desc": "音视频和 ICT 设备安全",
+        "url": "https://www.bsigroup.com/"
+      },
+      {
+        "code": "BS EN 61000",
+        "desc": "电磁兼容性（EMC）系列",
+        "url": "https://www.bsigroup.com/"
+      },
+      {
+        "code": "BS EN 60204",
+        "desc": "机械电气设备的技术要求",
+        "url": "https://www.bsigroup.com/"
+      },
+      {
+        "code": "BS 5839",
+        "desc": "火灾探测和火灾报警系统",
+        "url": "https://www.bsigroup.com/"
+      }
+    ]
+  },
+  "China": {
+    "name": "中国",
+    "flag": "🇨🇳",
+    "search_engines": [
+      {
+        "name": "国家标准全文公开系统",
+        "short": "国标全文",
+        "desc": "搜索强制性/推荐性国家标准",
+        "search_url": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p1=0&p.pn=1&p.ps=20&p.q={keyword}",
+        "url": "https://openstd.samr.gov.cn/bzgk/gb/std_list"
+      },
+      {
+        "name": "全国标准信息公共服务平台",
+        "short": "标准信息平台",
+        "desc": "综合检索国标、行标、地标、团标、企标",
+        "search_url": "https://std.samr.gov.cn/search/stdPage?keyword={keyword}",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "name": "标准信息查询 (SAC)",
+        "short": "SAC查询",
+        "desc": "国家标准化管理委员会标准信息查询",
+        "search_url": "https://std.sacinfo.org.cn/home/search?keyWord={keyword}",
+        "url": "https://std.sacinfo.org.cn/home/search"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "国家标准全文公开系统",
+        "short": "GB/GB/T",
+        "desc": "国家标准化管理委员会，强制性和推荐性国家标准在线查阅",
+        "url": "https://openstd.samr.gov.cn/bzgk/gb/"
+      },
+      {
+        "name": "全国标准信息公共服务平台",
+        "short": "标准信息平台",
+        "desc": "涵盖国家标准、行业标准、地方标准、团体标准、企业标准的综合检索",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "name": "国家标准化管理委员会",
+        "short": "SAC",
+        "desc": "中华人民共和国国家标准化管理机构，发布国家标准公告",
+        "url": "https://www.sac.gov.cn/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "GB/T",
+        "desc": "推荐性国家标准，如 GB/T 2900《电工术语》系列",
+        "url": "https://openstd.samr.gov.cn/bzgk/gb/"
+      },
+      {
+        "code": "GB",
+        "desc": "强制性国家标准，如 GB 4706《家用和类似用途电器的安全》系列",
+        "url": "https://openstd.samr.gov.cn/bzgk/gb/"
+      },
+      {
+        "code": "JB/T",
+        "desc": "机械行业标准，涵盖电机、电器、变压器等",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "code": "NB/T",
+        "desc": "能源行业标准，涵盖电力、新能源等领域",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "code": "DL/T",
+        "desc": "电力行业标准，涵盖输配电、电力设备等",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "code": "SJ/T",
+        "desc": "电子行业标准，涵盖电子元器件、电子设备等",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "code": "QC/T",
+        "desc": "汽车行业标准，涵盖新能源汽车电气系统、充电设备等",
+        "url": "https://std.samr.gov.cn/"
+      },
+      {
+        "code": "JG/T",
+        "desc": "建筑工业行业标准，涵盖建筑电气、智能建筑等",
+        "url": "https://std.samr.gov.cn/"
+      }
+    ]
+  },
+  "ZA": {
+    "name": "南非",
+    "flag": "🇿🇦",
+    "search_engines": [
+      {
+        "name": "SABS 标准商店",
+        "short": "SABS Store",
+        "desc": "南非标准（SANS）检索与购买",
+        "search_url": "https://store.sabs.co.za/catalogsearch/result/?q={keyword}",
+        "url": "https://store.sabs.co.za/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "南非标准局",
+        "short": "SABS",
+        "desc": "南非国家标准制定和管理机构",
+        "url": "https://www.sabs.co.za/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "SANS 10142",
+        "desc": "低压电气装置的接线规程（类似英国 BS 7671）",
+        "url": "https://www.sabs.co.za/"
+      },
+      {
+        "code": "SANS 60335",
+        "desc": "家用和类似用途电器的安全（采用 IEC 60335）",
+        "url": "https://www.sabs.co.za/"
+      },
+      {
+        "code": "SANS 60950",
+        "desc": "信息技术设备的安全",
+        "url": "https://www.sabs.co.za/"
+      },
+      {
+        "code": "SANS 10198",
+        "desc": "电气设备的强制性规范",
+        "url": "https://www.sabs.co.za/"
+      },
+      {
+        "code": "SANS 60079",
+        "desc": "爆炸性环境用电气设备",
+        "url": "https://www.sabs.co.za/"
+      }
+    ]
+  },
+  "US": {
+    "name": "美国",
+    "flag": "🇺🇸",
+    "search_engines": [
+      {
+        "name": "UL Standards Shop",
+        "short": "UL",
+        "desc": "UL 标准检索与购买",
+        "search_url": "https://www.shopulstandards.com/search?query={keyword}",
+        "url": "https://www.shopulstandards.com/"
+      },
+      {
+        "name": "NFPA",
+        "short": "NFPA",
+        "desc": "美国消防协会标准（含 NEC 电气规范）",
+        "search_url": "https://www.nfpa.org/search?query={keyword}",
+        "url": "https://www.nfpa.org/codes-and-standards"
+      },
+      {
+        "name": "IEEE Standards",
+        "short": "IEEE",
+        "desc": "IEEE 电气电子标准检索",
+        "search_url": "https://standards.ieee.org/search?q={keyword}",
+        "url": "https://standards.ieee.org/"
+      },
+      {
+        "name": "ANSI Webstore",
+        "short": "ANSI",
+        "desc": "美国国家标准检索",
+        "search_url": "https://webstore.ansi.org/search?query={keyword}",
+        "url": "https://webstore.ansi.org/"
+      },
+      {
+        "name": "ASTM",
+        "short": "ASTM",
+        "desc": "材料与试验标准检索",
+        "search_url": "https://www.astm.org/search-full-site.html?keyword={keyword}",
+        "url": "https://www.astm.org/standards/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "美国国家标准学会",
+        "short": "ANSI",
+        "desc": "美国国家标准协调机构，监管美国标准体系",
+        "url": "https://www.ansi.org/"
+      },
+      {
+        "name": "美国保险商实验室",
+        "short": "UL",
+        "desc": "全球知名的安全测试和认证机构",
+        "url": "https://www.ul.com/"
+      },
+      {
+        "name": "美国电气制造商协会",
+        "short": "NEMA",
+        "desc": "美国电气设备制造商行业协会",
+        "url": "https://www.nema.org/"
+      },
+      {
+        "name": "美国电气与电子工程师协会",
+        "short": "IEEE",
+        "desc": "电气电子工程领域最大的专业技术协会",
+        "url": "https://www.ieee.org/"
+      },
+      {
+        "name": "美国国家消防协会",
+        "short": "NFPA",
+        "desc": "制定消防安全标准，含国家电气规范 NEC",
+        "url": "https://www.nfpa.org/"
+      },
+      {
+        "name": "美国材料试验协会",
+        "short": "ASTM",
+        "desc": "材料、产品、系统等标准制定，部分涉电气材料",
+        "url": "https://www.astm.org/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "UL 60950",
+        "desc": "信息技术设备的安全",
+        "url": "https://www.ul.com/"
+      },
+      {
+        "code": "UL 62368",
+        "desc": "音视频和 ICT 设备安全（替代 UL 60950）",
+        "url": "https://www.ul.com/"
+      },
+      {
+        "code": "NFPA 70 (NEC)",
+        "desc": "美国国家电气规范 — 电气安装的核心标准",
+        "url": "https://www.nfpa.org/"
+      },
+      {
+        "code": "NFPA 79",
+        "desc": "工业机械电气标准",
+        "url": "https://www.nfpa.org/"
+      },
+      {
+        "code": "IEEE 519",
+        "desc": "电力系统谐波控制推荐实践",
+        "url": "https://www.ieee.org/"
+      },
+      {
+        "code": "IEEE 1584",
+        "desc": "电弧闪光危害计算指南",
+        "url": "https://www.ieee.org/"
+      },
+      {
+        "code": "NEMA MG 1",
+        "desc": "电动机和发电机标准",
+        "url": "https://www.nema.org/"
+      },
+      {
+        "code": "ANSI C84.1",
+        "desc": "电力系统和设备电压等级标准",
+        "url": "https://www.ansi.org/"
+      }
+    ]
+  },
+  "JP": {
+    "name": "日本",
+    "flag": "🇯🇵",
+    "search_engines": [
+      {
+        "name": "JIS WebDesk",
+        "short": "JIS",
+        "desc": "日本工业标准在线检索",
+        "search_url": "https://webdesk.jsa.or.jp/standards/search?keyword={keyword}",
+        "url": "https://webdesk.jsa.or.jp/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "日本规格协会",
+        "short": "JSA",
+        "desc": "日本工业标准（JIS）的制定和管理机构",
+        "url": "https://www.jsa.or.jp/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "JIS C 3306",
+        "desc": "橡皮绝缘软电缆"
+      },
+      {
+        "code": "JIS C 8303",
+        "desc": "配线器具"
+      },
+      {
+        "code": "JIS C 4505",
+        "desc": "小型电动机"
+      },
+      {
+        "code": "JIS C 8715",
+        "desc": "便携式锂离子蓄电池的安全要求"
+      }
+    ]
+  },
+  "KR": {
+    "name": "韩国",
+    "flag": "🇰🇷",
+    "search_engines": [
+      {
+        "name": "韩国标准协会",
+        "short": "KSA",
+        "desc": "韩国标准（KS）信息服务",
+        "search_url": "https://www.ksa.or.kr/standard/search.do?searchKeyword={keyword}",
+        "url": "https://ksa.or.kr/ksa_kr/index.do"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "韩国技术标准署",
+        "short": "KATS",
+        "desc": "韩国国家标准（KS）制定和管理机构",
+        "url": "https://www.kats.go.kr/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "KS C 8301",
+        "desc": "韩国电气设备标准"
+      },
+      {
+        "code": "KS C IEC 60335",
+        "desc": "家用和类似用途电器的安全（采用 IEC 标准）",
+        "url": "https://www.kats.go.kr/"
+      },
+      {
+        "code": "KS C IEC 62368",
+        "desc": "音视频和 ICT 设备安全",
+        "url": "https://www.kats.go.kr/"
+      }
+    ]
+  },
+  "DE": {
+    "name": "德国",
+    "flag": "🇩🇪",
+    "search_engines": [
+      {
+        "name": "VDE VERLAG",
+        "short": "DIN/VDE",
+        "desc": "DIN 和 VDE 标准搜索与购买",
+        "search_url": "https://www.vde-verlag.de/seiten/schnellsuche?searchterm={keyword}",
+        "url": "https://www.vde-verlag.de/"
+      },
+      {
+        "name": "DIN 标准检索",
+        "short": "DIN",
+        "desc": "德国标准化协会标准检索",
+        "search_url": "https://www.din.de/de/standardisierung/services/norm-und-technische-regelwerke?browseSuche={keyword}",
+        "url": "https://www.din.de/de/standardisierung/services/norm-und-technische-regelwerke"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "德国电气工程师协会",
+        "short": "VDE",
+        "desc": "德国权威电气技术标准组织，电气安全领域影响力极大",
+        "url": "https://www.vde.com/"
+      },
+      {
+        "name": "德国标准化协会",
+        "short": "DIN",
+        "desc": "德国国家标准化机构",
+        "url": "https://www.din.de/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "DIN VDE 0100",
+        "desc": "低压电气装置的安装要求（系列标准）",
+        "url": "https://www.vde.com/"
+      },
+      {
+        "code": "DIN VDE 0113",
+        "desc": "工业机械电气设备"
+      },
+      {
+        "code": "DIN VDE 0101",
+        "desc": "高压交流装置"
+      },
+      {
+        "code": "DIN VDE 0801",
+        "desc": "信息技术设备的电气安全"
+      }
+    ]
+  },
+  "BR": {
+    "name": "巴西",
+    "flag": "🇧🇷",
+    "search_engines": [
+      {
+        "name": "ABNT Catalogo",
+        "short": "ABNT",
+        "desc": "巴西标准（NBR）官方检索",
+        "search_url": "https://www.abntcatalogo.com.br/busca?termo={keyword}",
+        "url": "https://www.abntcatalogo.com.br/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "巴西国家标准化机构",
+        "short": "ABNT",
+        "desc": "巴西标准（NBR）的制定和管理机构",
+        "url": "https://www.abnt.org.br/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "NBR 5410",
+        "desc": "低压电气装置安装标准"
+      },
+      {
+        "code": "NBR 5419",
+        "desc": "建筑物防雷保护"
+      },
+      {
+        "code": "NBR IEC 60335",
+        "desc": "家用和类似用途电器的安全"
+      }
+    ]
+  },
+  "IN": {
+    "name": "印度",
+    "flag": "🇮🇳",
+    "search_engines": [
+      {
+        "name": "BIS 标准检索",
+        "short": "BIS",
+        "desc": "印度标准（IS）搜索",
+        "search_url": "https://www.bis.gov.in/product-certification/products-under-certification-products-quality-orders?search={keyword}",
+        "url": "https://www.bis.gov.in/product-certification/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "印度标准局",
+        "short": "BIS",
+        "desc": "印度国家标准（IS）的制定和管理机构",
+        "url": "https://www.bis.gov.in/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "IS 3072",
+        "desc": "电气装置布线规范"
+      },
+      {
+        "code": "IS 1293",
+        "desc": "家用和类似用途插头插座"
+      },
+      {
+        "code": "IS 15885",
+        "desc": "家用和类似用途电器的安全（采用 IEC 60335）"
+      }
+    ]
+  },
+  "CA": {
+    "name": "加拿大",
+    "flag": "🇨🇦",
+    "search_engines": [
+      {
+        "name": "CSA Group",
+        "short": "CSA",
+        "desc": "加拿大标准搜索与购买",
+        "search_url": "https://www.csagroup.org/store/?q={keyword}",
+        "url": "https://www.csagroup.org/store/"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "加拿大标准协会",
+        "short": "CSA Group",
+        "desc": "加拿大主要标准制定和认证机构",
+        "url": "https://www.csagroup.org/"
+      }
+    ],
+    "standards": [
+      {
+        "code": "CSA C22.1",
+        "desc": "加拿大电气规范（CEC）"
+      },
+      {
+        "code": "CSA C22.2",
+        "desc": "电气设备标准系列"
+      },
+      {
+        "code": "CSA C827",
+        "desc": "成套低压开关设备和控制设备"
+      }
+    ]
+  },
+  "MiddleEast": {
+    "name": "中东",
+    "flag": "🌍",
+    "search_engines": [
+      {
+        "name": "SASO",
+        "short": "SASO",
+        "desc": "沙特阿拉伯标准搜索",
+        "search_url": "https://saso.gov.sa/en/Pages/Search-Results.aspx?keyword={keyword}",
+        "url": "https://saso.gov.sa/en/Pages/default.aspx"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "沙特标准、计量和质量组织",
+        "short": "SASO",
+        "desc": "沙特阿拉伯国家标准机构",
+        "url": "https://saso.gov.sa/en/Pages/default.aspx"
+      },
+      {
+        "name": "阿联酋标准与计量局",
+        "short": "ESMA",
+        "desc": "阿联酋标准化机构",
+        "url": "https://moiat.gov.ae/En/about-us/about-the-ministry"
+      }
+    ],
+    "standards": [
+      {
+        "code": "SASO IEC 60335",
+        "desc": "沙特 — 家用电器安全"
+      },
+      {
+        "code": "SASO 2872",
+        "desc": "沙特 — 额定电压不超过 1000V 的电缆"
+      }
+    ]
+  }
+};
+let allRegions = ['IEC','EU','AU','UK','China','ZA','US','JP','KR','DE','BR','IN','CA','MiddleEast'].filter(k => allData[k]);
+
+// 页面加载
+document.addEventListener('DOMContentLoaded', () => {
+
+    // 渲染统计
+    renderStats();
+
+    // 渲染主内容
+    renderContent(allRegions);
+
+    // 回到顶部按钮
+    window.addEventListener('scroll', () => {
+        const btn = document.getElementById('backToTop');
+        btn.classList.toggle('visible', window.scrollY > 400);
+    });
+});
+
+function renderStats() {
+    // Stats removed - no-op
+}
+
+function renderContent(regions) {
+    const main = document.getElementById('mainContent');
+    let html = '';
+
+    regions.forEach((key, idx) => {
+        const r = allData[key];
+        const engines = r.search_engines || [];
+
+        html += `
+        <section class="region-section" style="animation-delay: ${idx * 0.06}s" data-region="${key}">
+            <div class="region-header">
+                <span class="flag">${r.flag}</span>
+                <h2>${r.name}</h2>
+                <span class="region-count">${r.organizations.length} 个组织 · ${engines.length} 个查询引擎</span>
+            </div>
+            <div class="region-content two-col">
+                <!-- 标准组织 / 官方平台 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-icon" style="background:rgba(74,158,255,0.15);color:var(--accent-blue);">🏛</span>
+                        标准组织 / 官方平台
+                    </div>
+                    ${r.organizations.map(org => `
+                    <div class="org-item">
+                        <span class="org-name">${org.name}<span class="org-short">${org.short}</span></span>
+                        <div class="org-desc">${org.desc}</div>
+                        ${org.url ? `<a href="${org.url}" target="_blank" rel="noopener noreferrer">访问官网 ↗</a>` : ''}
+                    </div>`).join('')}
+                </div>
+
+                <!-- 官方查询引擎 -->
+                <div class="card">
+                    <div class="card-title">
+                        <span class="card-icon" style="background:rgba(52,211,153,0.15);color:var(--accent-green);">🔎</span>
+                        官方查询引擎
+                    </div>
+                    ${engines.length > 0 ? `
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">点击下方按钮直接跳转到官方标准网站查询</div>
+                    ${engines.map(eng => `
+                    <div class="engine-item">
+                        <span class="engine-name">${eng.name}<span class="engine-short">${eng.short}</span></span>
+                        <div class="engine-desc">${eng.desc}</div>
+                        <a class="engine-go-btn" href="${eng.url || eng.search_url.split('{keyword}')[0]}" target="_blank" rel="noopener noreferrer">在此搜索 ↗</a>
+                    </div>`).join('')}
+                    ` : '<div style="color:var(--text-muted);font-size:13px;padding:16px 0;">暂未配置查询引擎，请直接访问官网查询</div>'}
+                </div>
+            </div>
+        </section>`;
+    });
+
+    main.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
